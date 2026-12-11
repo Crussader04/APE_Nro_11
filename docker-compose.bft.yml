@@ -1,0 +1,54 @@
+services:
+  nodo-1-usuarios:
+    build: ./ms-consenso-bft
+    container_name: siged_bft_nodo1_usuarios
+    ports:
+      - "127.0.0.1:8091:8091"
+    environment:
+      SERVER_PORT: 8091
+      NODO_ID: 1
+      NODO_SERVICIO: ms-usuarios
+      CLUSTER_NODOS: "1=http://nodo-1-usuarios:8091,2=http://nodo-2-cursos:8092,3=http://nodo-3-evaluaciones:8093,4=http://nodo-4-certificados:8094"
+      CLUSTER_SERVICIOS: "1=ms-usuarios,2=ms-cursos,3=ms-evaluaciones,4=ms-certificados"
+    restart: unless-stopped
+
+  nodo-2-cursos:
+    build: ./ms-consenso-bft
+    container_name: siged_bft_nodo2_cursos
+    ports:
+      - "127.0.0.1:8092:8092"
+    environment:
+      SERVER_PORT: 8092
+      NODO_ID: 2
+      NODO_SERVICIO: ms-cursos
+      CLUSTER_NODOS: "1=http://nodo-1-usuarios:8091,2=http://nodo-2-cursos:8092,3=http://nodo-3-evaluaciones:8093,4=http://nodo-4-certificados:8094"
+      CLUSTER_SERVICIOS: "1=ms-usuarios,2=ms-cursos,3=ms-evaluaciones,4=ms-certificados"
+    restart: unless-stopped
+
+  nodo-3-evaluaciones:
+    build: ./ms-consenso-bft
+    container_name: siged_bft_nodo3_evaluaciones
+    ports:
+      - "127.0.0.1:8093:8093"
+    environment:
+      SERVER_PORT: 8093
+      NODO_ID: 3
+      NODO_SERVICIO: ms-evaluaciones
+      CLUSTER_NODOS: "1=http://nodo-1-usuarios:8091,2=http://nodo-2-cursos:8092,3=http://nodo-3-evaluaciones:8093,4=http://nodo-4-certificados:8094"
+      CLUSTER_SERVICIOS: "1=ms-usuarios,2=ms-cursos,3=ms-evaluaciones,4=ms-certificados"
+    restart: unless-stopped
+
+  nodo-4-certificados:
+    build: ./ms-consenso-bft
+    container_name: siged_bft_nodo4_certificados
+    ports:
+      - "127.0.0.1:8094:8094"
+    environment:
+      SERVER_PORT: 8094
+      NODO_ID: 4
+      NODO_SERVICIO: ms-certificados
+      CLUSTER_NODOS: "1=http://nodo-1-usuarios:8091,2=http://nodo-2-cursos:8092,3=http://nodo-3-evaluaciones:8093,4=http://nodo-4-certificados:8094"
+      CLUSTER_SERVICIOS: "1=ms-usuarios,2=ms-cursos,3=ms-evaluaciones,4=ms-certificados"
+    volumes:
+      - ./ms-consenso-bft/graficos:/app/graficos
+    restart: unless-stopped

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APE 11 - Tolerancia a Fallas Bizantinas (BFT) | UNL</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+        .container { max-width: 1180px; margin: 0 auto; }
+        header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+        h1 { margin: 0 0 6px 0; font-size: 1.55rem; }
+        .subtitle { color: var(--muted); font-size: 0.92rem; }
+        .grid-nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .node-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+        .node-card.coord { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+        .node-card.byz { border-color: var(--danger); }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-right: 4px; }
+        .b-green { background: rgba(34,197,94,0.2); color: #86efac; }
+        .b-blue { background: rgba(59,130,246,0.25); color: #93c5fd; }
+        .b-red { background: rgba(239,68,68,0.25); color: #fca5a5; }
+        .b-gray { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+        .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+        .section h2 { margin-top: 0; font-size: 1.15rem; color: #93c5fd; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+        button { background: var(--primary); color: white; border: none; padding: 9px 15px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+        button:hover { opacity: 0.92; }
+        button.danger { background: var(--danger); }
+        button.success { background: #16a34a; }
+        button.warning { background: #d97706; }
+        pre { background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 0.83rem; color: #e2e8f0; max-height: 320px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+        th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+        th { background: #0f172a; }
+        .chart-box { text-align: center; margin-top: 14px; }
+        .chart-box img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Práctica Nro. 11 — Tolerancia a Fallas Bizantinas (BFT)</h1>
+        <div class="subtitle">Universidad Nacional de Loja · Sistemas Distribuidos · Sistema Plataforma de Cursos (Microservicios)</div>
+    </header>
+
+    <div class="section">
+        <h2>Parte 1: Recuperación del Escenario y Coordinador Activo (Algoritmo Bully)</h2>
+        <div class="btn-row">
+            <button onclick="cargarNodos()">Actualizar Estado del Clúster</button>
+            <button class="success" onclick="ejecutarBully()">Ejecutar Elección Bully</button>
+        </div>
+        <div id="grid-nodos" class="grid-nodes"></div>
+        <pre id="out-parte1">Presiona "Ejecutar Elección Bully" o "Actualizar Estado del Clúster"...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Parte 2: Consenso Simple ("Aprobar Transacción")</h2>
+        <div class="btn-row">
+            <button class="success" onclick="ejecutarRonda('SI')">Ejecutar Ronda Consenso (Voto Mayoritario: SI)</button>
+            <button class="warning" onclick="ejecutarRonda('NO')">Ejecutar Ronda Consenso (Voto Mayoritario: NO)</button>
+        </div>
+        <pre id="out-parte2">Sin ejecuciones todavía...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Parte 3: Introducción de Fallas Bizantinas (2 Nodos Bizantinos)</h2>
+        <div class="btn-row">
+            <button class="danger" onclick="configurarDosBizantinos(true)">Activar 2 Nodos Bizantinos (Nodo 1 y Nodo 2)</button>
+            <button onclick="configurarDosBizantinos(false)">Restaurar Todos Honestos</button>
+            <button class="warning" onclick="ejecutarRonda('SI')">Ejecutar Ronda con Fallas Bizantinas</button>
+        </div>
+        <pre id="out-parte3">Configura los nodos bizantinos y ejecuta rondas para registrar votos recibidos, decisión final e inconsistencias...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Parte 4: Evaluación de Tolerancia a Fallos (0, 1 y 2 Bizantinos | N &ge; 3f + 1) + JFreeChart</h2>
+        <div class="btn-row">
+            <button class="success" onclick="evaluarTolerancia()">Ejecutar Comparativa (0, 1 y 2 Bizantinos) y Generar Gráfico</button>
+        </div>
+        <div id="tabla-comparativa"></div>
+        <div id="chart-container" class="chart-box"></div>
+    </div>
+</div>
+
+<script>
+async function cargarNodos() {
+    const res = await fetch('/api/cluster/todos');
+    const nodos = await res.json();
+    const grid = document.getElementById('grid-nodos');
+    grid.innerHTML = '';
+    nodos.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'node-card' + (n.esCoordinador ? ' coord' : '') + (n.bizantino ? ' byz' : '');
+        div.innerHTML = `
+            <strong>Nodo ${n.nodoId} — ${n.servicio}</strong><br>
+            <small style="color:#94a3b8">${n.url}</small><br><br>
+            <span class="badge ${n.activo ? 'b-green' : 'b-gray'}">${n.activo ? 'ACTIVO' : 'INACTIVO'}</span>
+            ${n.esCoordinador ? '<span class="badge b-blue">COORDINADOR BULLY</span>' : ''}
+            <span class="badge ${n.bizantino ? 'b-red' : 'b-green'}">${n.bizantino ? 'BIZANTINO' : 'HONESTO'}</span>
+        `;
+        grid.appendChild(div);
+    });
+    document.getElementById('out-parte1').textContent = JSON.stringify(nodos, null, 2);
+}
+
+async function ejecutarBully() {
+    const res = await fetch('/api/cluster/eleccion', { method: 'POST' });
+    const data = await res.json();
+    await cargarNodos();
+    document.getElementById('out-parte1').textContent = JSON.stringify(data, null, 2);
+}
+
+async function ejecutarRonda(voto) {
+    const res = await fetch(`/api/consenso/ronda?decision=Aprobar+Transaccion&votoHonesto=${voto}`, { method: 'POST' });
+    const data = await res.json();
+    const target = data.nodosBizantinos_f > 0 ? 'out-parte3' : 'out-parte2';
+    document.getElementById(target).textContent = JSON.stringify(data, null, 2);
+}
+
+async function configurarDosBizantinos(activar) {
+    await fetch(`/api/cluster/bizantino-nodo?targetId=1&activo=${activar}`, { method: 'POST' });
+    await fetch(`/api/cluster/bizantino-nodo?targetId=2&activo=${activar}`, { method: 'POST' });
+    await cargarNodos();
+    document.getElementById('out-parte3').textContent = activar
+        ? 'Nodo 1 (ms-usuarios) y Nodo 2 (ms-cursos) configurados como BIZANTINOS (envían SI a pares y NO a impares).'
+        : 'Todos los nodos restaurados a modo HONESTO.';
+}
+
+async function evaluarTolerancia() {
+    const res = await fetch('/api/consenso/evaluar-tolerancia', { method: 'POST' });
+    const data = await res.json();
+    await cargarNodos();
+
+    let html = `<table>
+        <thead>
+            <tr>
+                <th>Escenario (f)</th>
+                <th>Nodos (N)</th>
+                <th>Límite 3f + 1</th>
+                <th>¿Cumple N &ge; 3f + 1?</th>
+                <th>Inconsistencias</th>
+                <th>Decisión Final</th>
+            </tr>
+        </thead><tbody>`;
+
+    data.escenariosEvaluados.forEach(e => {
+        html += `<tr>
+            <td><strong>${e.nodosBizantinos_f} bizantino(s)</strong></td>
+            <td>${e.totalNodos_N}</td>
+            <td>${e.limiteTeorico_3f_mas_1}</td>
+            <td>${e.cumpleToleranciaBFT ? 'SÍ (Tolerable)' : 'NO (Supera límite)'}</td>
+            <td>${e.inconsistenciasObservadas.length}</td>
+            <td>${e.decisionFinal}</td>
+        </tr>`;
+    });
+    html += `</tbody></table>`;
+    document.getElementById('tabla-comparativa').innerHTML = html;
+    document.getElementById('chart-container').innerHTML = `
+        <h3>Gráfico Generado con JFreeChart</h3>
+        <img src="/api/consenso/grafico?t=${Date.now()}" alt="Evaluación Tolerancia BFT">
+    `;
+}
+
+cargarNodos();
+</script>
+</body>
+</html>

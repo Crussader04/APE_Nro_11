@@ -1,0 +1,16 @@
+server:
+  port: ${SERVER_PORT:8091}
+
+nodo:
+  id: ${NODO_ID:1}
+  servicio: ${NODO_SERVICIO:ms-usuarios}
+
+cluster:
+  nodos: ${CLUSTER_NODOS:1=http://localhost:8091,2=http://localhost:8092,3=http://localhost:8093,4=http://localhost:8094}
+  servicios: ${CLUSTER_SERVICIOS:1=ms-usuarios,2=ms-cursos,3=ms-evaluaciones,4=ms-certificados}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
