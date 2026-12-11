@@ -1,0 +1,6 @@
+nodos,bizantinos,tolerancia_maxima,quorum,cumple_3f1,rondas,rondas_consenso,rondas_inconsistentes,porcentaje_consenso,porcentaje_inconsistencias
+4,0,1,3,SI,20,20,0,100,0
+4,1,1,3,SI,20,20,0,100,0
+4,2,1,3,NO,20,13,7,65,35
+7,2,2,5,SI,20,20,0,100,0
+7,3,2,5,NO,20,9,11,45,55
